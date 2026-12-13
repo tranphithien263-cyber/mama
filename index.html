@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Key Generator</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: #050505; color: #fff; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background-image: url('https://cdn.phototourl.com/anon/2026-12-13-b59226b9-46d0-418f-b83b-e4ea8e53ded9.gif'); background-size: cover; background-position: center; }
+        body::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: -1; }
+        .box { background: rgba(15, 20, 25, 0.9); border: 1px solid #00ff88; padding: 30px; border-radius: 16px; width: 100%; max-width: 400px; text-align: center; box-shadow: 0 0 30px rgba(0,255,136,0.2); }
+        h2 { color: #00ff88; margin-top: 0; text-transform: uppercase; letter-spacing: 2px; }
+        input { width: 100%; padding: 15px; margin-bottom: 15px; background: #000; border: 1px solid #333; color: #00ff88; border-radius: 8px; text-align: center; font-weight: bold; font-size: 16px; outline: none; }
+        input:focus { border-color: #00ff88; box-shadow: 0 0 10px rgba(0,255,136,0.3); }
+        button { width: 100%; padding: 15px; background: #00ff88; color: #000; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; text-transform: uppercase; margin-bottom: 10px; }
+        button:hover { background: #00cc66; }
+        .result { display: none; margin-top: 20px; padding: 15px; background: rgba(0,255,136,0.1); border: 1px dashed #00ff88; border-radius: 8px; }
+        .result h3 { margin: 0 0 10px 0; font-size: 14px; color: #aaa; }
+        #keyText { font-size: 20px; font-weight: bold; color: #00ff88; margin-bottom: 10px; word-break: break-all; }
+        .btn-copy { background: #333; color: #fff; }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>KEY GENERATOR</h2>
+    <p style="font-size: 12px; color: #888; margin-bottom: 20px;">Tạo Key bản quyền cho khách hàng.</p>
+    
+    <input type="number" id="daysInput" placeholder="Nhập số ngày sử dụng (VD: 30)" value="30">
+    <button onclick="generateKey()">TẠO KEY NGAY</button>
+
+    <div class="result" id="resultBox">
+        <h3>KEY ĐÃ TẠO:</h3>
+        <div id="keyText"></div>
+        <button class="btn-copy" onclick="copyKey()">SAO CHÉP KEY</button>
+    </div>
+</div>
+
+<script>
+    // ĐÃ NHÉT SẴN LINK API CỦA MÀY
+    const API_URL = "https://nhien-api.onrender.com"; 
+    let currentKey = "";
+
+    async function generateKey() {
+        const days = parseInt(document.getElementById('daysInput').value);
+        if (!days || days <= 0) return alert("Số ngày không hợp lệ!");
+
+        const btn = document.querySelector('button');
+        btn.innerText = "ĐANG TẠO...";
+        btn.disabled = true;
+
+        try {
+            const res = await fetch(`${API_URL}/create`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ days: days })
+            });
+            const data = await res.json();
+
+            if (data.success) {
+                currentKey = data.key;
+                document.getElementById('keyText').innerText = currentKey;
+                document.getElementById('resultBox').style.display = 'block';
+            } else {
+                alert("Lỗi: " + data.message);
+            }
+        } catch (error) {
+            alert("Lỗi kết nối đến Server! Có thể Render đang khởi động, đợi 30s rồi thử lại.");
+        } finally {
+            btn.innerText = "TẠO KEY NGAY";
+            btn.disabled = false;
+        }
+    }
+
+    function copyKey() {
+        if (!currentKey) return;
+        navigator.clipboard.writeText(currentKey);
+        alert("Đã sao chép Key: " + currentKey);
+    }
+</script>
+
+</body>
+</html>
